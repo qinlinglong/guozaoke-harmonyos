@@ -739,11 +739,11 @@ export class GuozaokeService {
     const boundary = `----GuozaokeHarmony${Date.now()}`;
     let file: fileIo.File | undefined;
     try {
-      file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
-      const size = fileIo.statSync(file.fd).size;
+      file = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
+      const size: number = (await fileIo.stat(file.fd)).size;
       if (size <= 0 || size > 15 * 1024 * 1024) return '';
-      const bytes = new ArrayBuffer(size);
-      fileIo.readSync(file.fd, bytes);
+      const bytes: ArrayBuffer = new ArrayBuffer(size);
+      await fileIo.read(file.fd, bytes);
       const head = asciiBytes(`--${boundary}\r\nContent-Disposition: form-data; name="smfile"; filename="guozaoke-${Date.now()}.jpg"\r\nContent-Type: image/jpeg\r\n\r\n`);
       const tail = asciiBytes(`\r\n--${boundary}--\r\n`);
       const body = new Uint8Array(head.byteLength + bytes.byteLength + tail.byteLength);
@@ -771,7 +771,7 @@ export class GuozaokeService {
     } catch (_) {
       return '';
     } finally {
-      if (file) { try { fileIo.closeSync(file); } catch (_) {} }
+      if (file) { try { await fileIo.close(file); } catch (_) {} }
     }
   }
 
